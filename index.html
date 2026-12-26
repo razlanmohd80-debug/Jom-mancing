@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jom Mancing!</title>
+<style>
+:root{--ink:#183a43;--cream:#fff7df;--orange:#ffb347;--green:#78b86b;--blue:#8dd9e8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:#d8f2df}
+button{font:inherit;font-weight:800;border:3px solid var(--ink);border-radius:14px;padding:10px 15px;background:var(--orange);color:var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer;transition:transform .08s}button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}button:disabled{opacity:.5;cursor:not-allowed}
+.game{max-width:1100px;margin:auto;padding:14px}.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.brand{font-size:clamp(24px,4vw,42px);font-weight:1000;letter-spacing:-1.5px;text-shadow:2px 3px 0 #fff}.brand span{color:#e76f37}.stats{display:flex;gap:8px;flex-wrap:wrap}.pill{background:var(--cream);border:3px solid var(--ink);border-radius:13px;padding:8px 12px;font-weight:900;box-shadow:0 3px 0 #183a43}
+.scene{position:relative;margin-top:14px;border:4px solid var(--ink);border-radius:22px;overflow:hidden;background:#8bd7e8;box-shadow:0 7px 0 var(--ink)}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:pointer}.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.hint{background:#fff8dfed;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:800;max-width:65%}.zone{background:#ffce73;border:3px solid var(--ink);border-radius:12px;padding:7px 10px;font-weight:1000}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.actions button{min-height:60px}.actions .primary{background:#a9e58c}.actions .blue{background:#a2e7f4}.actions .pink{background:#ffb7a4}
+.panels{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin-top:14px}.panel{background:var(--cream);border:3px solid var(--ink);border-radius:18px;padding:14px;box-shadow:0 5px 0 var(--ink)}h2{font-size:19px;margin:0 0 10px}.inventory{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.fish{border:2px solid #b6c4b4;border-radius:12px;background:white;text-align:center;padding:8px 4px;font-size:12px;font-weight:800}.fish .emoji{font-size:28px}.fish strong{display:block}.fish button{margin-top:6px;padding:5px 7px;font-size:11px;border-width:2px;box-shadow:0 2px 0 var(--ink);border-radius:8px}.shoprow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:2px dashed #c5c9a9}.shoprow:last-child{border:0}.shoprow small{display:block;color:#547078}.shoprow button{padding:7px 10px;font-size:12px}.log{font-size:13px;line-height:1.5;min-height:24px;font-weight:700;color:#426068;margin-top:8px}.meter{height:14px;border:2px solid var(--ink);border-radius:20px;overflow:hidden;background:#fff;margin-top:8px}.meter div{height:100%;width:0;background:#ffb347;transition:width .12s}
+@media(max-width:650px){.actions{grid-template-columns:repeat(2,1fr)}.panels{grid-template-columns:1fr}.inventory{grid-template-columns:repeat(3,1fr)}.hint{font-size:11px}.top{align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="game">
+ <header class="top"><div class="brand">🎣 JOM <span>MANCING!</span></div><div class="stats"><div class="pill">🪙 RM <span id="money">25</span></div><div class="pill">🐟 Ikan: <span id="count">0</span></div><div class="pill">⭐ Tahap <span id="level">1</span></div></div></header>
+ <section class="scene">
+  <canvas id="world" width="1000" height="480" aria-label="Kawasan memancing"></canvas>
+  <div class="hud"><div class="hint" id="hint">Tekan “Baling Joran” untuk mula memancing. Tunggu ikan makan umpan!</div><div class="zone" id="zone">🌴 Jeti Kampung</div></div>
+ </section>
+ <div class="actions"><button class="primary" id="cast">🎣 Baling Joran</button><button class="blue" id="sell">🧺 Jual Semua Ikan</button><button id="next">🗺️ Tukar Lokasi</button><button class="pink" id="upgrade">🪝 Naik Taraf Joran · RM 40</button></div>
+ <div class="meter"><div id="meter"></div></div>
+ <div class="panels">
+  <section class="panel"><h2>🧺 Bakul Tangkapan</h2><div id="inventory" class="inventory"></div><div class="log" id="log">Selamat datang, pemancing! Hasil tangkapan boleh dijual untuk kumpul duit.</div></section>
+  <section class="panel"><h2>🏪 Kedai Pemancing</h2><div class="shoprow"><div>🪱 Umpan premium<small>Lebih peluang dapat ikan mahal</small></div><button id="bait">Beli · RM 15</button></div><div class="shoprow"><div>🧺 Bakul besar<small>Bonus harga jual ikan +20%</small></div><button id="basket">Beli · RM 60</button></div><div class="shoprow"><div>🌅 Lokasi baharu<small>Sungai, muara dan laut</small></div><button id="unlock">Buka · RM 80</button></div><div class="log" id="shoplog">Pilih barang bila duit mencukupi.</div></section>
+ </div>
+</div>
+<script>
+const c=document.getElementById('world'),ctx=c.getContext('2d');
+let money=25,rod=1,bait=0,basket=false,unlocked=0,zone=0,fishBag=[],caught=0,busy=false,bite=false,progress=0,tick=0;
+const zones=[{name:'🌴 Jeti Kampung',sky:'#8bd7e8',water:'#42b7d2',fish:['🐟','🐠','🦀'],price:[8,12,10]},{name:'🌿 Sungai Hijau',sky:'#b6e6d0',water:'#299c9b',fish:['🐟','🐡','🦐'],price:[12,18,15]},{name:'🌊 Laut Biru',sky:'#75c9ee',water:'#2387c7',fish:['🐠','🦑','🐬'],price:[20,28,45]}];
+function draw(){
+ const z=zones[zone];ctx.clearRect(0,0,1000,480);
+ ctx.fillStyle=z.sky;ctx.fillRect(0,0,1000,260);
+ ctx.fillStyle='#72bd83';ctx.beginPath();ctx.moveTo(0,220);ctx.quadraticCurveTo(140,90,280,220);ctx.quadraticCurveTo(410,120,540,220);ctx.lineTo(640,260);ctx.lineTo(0,260);ctx.fill();
+ ctx.fillStyle='#4b9e71';ctx.beginPath();ctx.moveTo(0,250);ctx.quadraticCurveTo(200,180,400,250);ctx.quadraticCurveTo(610,165,780,250);ctx.lineTo(1000,270);ctx.lineTo(0,270);ctx.fill();
+ ctx.fillStyle='#ffe58a';ctx.beginPath();ctx.arc(850,70,36,0,Math.PI*2);ctx.fill();
+ for(let i=0;i<3;i++){ctx.fillStyle='#ffffffb8';let x=110+i*270+Math.sin(tick/35+i)*12,y=75+i%2*35;ctx.beginPath();ctx.arc(x,y,19,0,7);ctx.arc(x+23,y-8,25,0,7);ctx.arc(x+48,y,18,0,7);ctx.fill()}
+ ctx.fillStyle=z.water;ctx.fillRect(0,255,1000,225);
+ for(let i=0;i<18;i++){let x=(i*83+tick*1.5)%1050;ctx.strokeStyle='#d2f8f3a8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,290+(i%5)*32);ctx.lineTo(x+35,290+(i%5)*32);ctx.stroke()}
+ ctx.fillStyle='#43865c';ctx.beginPath();ctx.moveTo(0,270);ctx.lineTo(0,220);ctx.lineTo(80,240);ctx.lineTo(145,265);ctx.fill();
+ ctx.fillStyle='#c58b50';ctx.fillRect(60,210,360,25);ctx.fillStyle='#f0bd75';for(let x=70;x<410;x+=38){ctx.fillRect(x,211,7,24)}
+ ctx.fillStyle='#795638';ctx.fillRect(90,235,15,95);ctx.fillRect(370,235,15,95);
+ ctx.fillStyle='#fff0c4';ctx.fillRect(90,145,115,65);ctx.fillStyle='#cf6c48';ctx.beginPath();ctx.moveTo(75,150);ctx.lineTo(147,100);ctx.lineTo(220,150);ctx.fill();ctx.fillStyle='#78b86b';ctx.fillRect(110,165,28,45);ctx.fillRect(158,164,30,22);
+ ctx.fillStyle='#274d53';ctx.fillRect(260,153,18,55);ctx.fillStyle='#f4c59a';ctx.fillRect(254,125,30,30);ctx.fillStyle='#304d72';ctx.fillRect(251,180,14,35);ctx.fillRect(270,180,14,35);ctx.fillStyle='#f1b94e';ctx.fillRect(248,116,42,12);ctx.fillRect(255,105,28,13);
+ ctx.strokeStyle='#63452f';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(276,158);ctx.lineTo(335,120);ctx.lineTo(440,205);ctx.stroke();
+ if(busy){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(440,205);ctx.lineTo(440,260);ctx.stroke();ctx.fillStyle='#ffcf58';ctx.beginPath();ctx.arc(440,260,7,0,7);ctx.fill()}
+ for(let i=0;i<7;i++){let x=(i*157+tick*(i%2?1:-.6)+1100)%1000,y=320+(i*29)%130;ctx.fillStyle=i%2?'#b4eee5':'#ffe1a3';ctx.beginPath();ctx.ellipse(x,y,15,7,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(x-13,y);ctx.lineTo(x-23,y-8);ctx.lineTo(x-23,y+8);ctx.fill();ctx.fillStyle='#183a43';ctx.fillRect(x+7,y-2,3,3)}
+ ctx.fillStyle='#fff7df';ctx.strokeStyle='#183a43';ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(675,150,245,65,14);ctx.fill();ctx.stroke();ctx.fillStyle='#183a43';ctx.font='bold 23px system-ui';ctx.fillText(['JETI KAMPUNG','SUNGAI HIJAU','LAUT BIRU'][zone],700,190);
+ if(bite){ctx.fillStyle='#ffb347';ctx.beginPath();ctx.arc(440,255+Math.sin(tick)*5,13,0,7);ctx.fill();ctx.fillStyle='#183a43';ctx.font='bold 17px system-ui';ctx.fillText('!',454,245)}
+ tick++;requestAnimationFrame(draw)
+}
+function say(s){document.getElementById('log').textContent=s;document.getElementById('hint').textContent=s}
+function ui(){document.getElementById('money').textContent=money;document.getElementById('count').textContent=fishBag.length;document.getElementById('level').textContent=rod;document.getElementById('zone').textContent=zones[zone].name;document.getElementById('upgrade').textContent=`🪝 Naik Taraf Joran · RM ${rod*40}`;document.getElementById('inventory').innerHTML=fishBag.length?fishBag.map((f,i)=>`<div class="fish"><div class="emoji">${f.emoji}</div><strong>${f.name}</strong><div>RM ${f.price}</div><button onclick="sellOne(${i})">Jual</button></div>`).join(''):'<div style="grid-column:1/-1;padding:14px;color:#668087">Bakul masih kosong. Jom dapatkan ikan!</div>';document.getElementById('bait').disabled=!!bait;document.getElementById('basket').disabled=basket;document.getElementById('unlock').disabled=unlocked>=2}
+document.getElementById('cast').onclick=()=>{
+ if(busy){if(bite){clearTimeout(window.fishtimer);clearTimeout(window.bitetimer);bite=false;busy=false;document.getElementById('cast').textContent='🎣 Baling Joran';let z=zones[zone],idx=Math.random()<.12+rod*.04?z.fish.length-1:Math.floor(Math.random()*z.fish.length),emoji=z.fish[idx],names={'🐟':'Ikan kembung','🐠':'Ikan karang','🦀':'Ketam','🐡':'Ikan buntal','🦐':'Udang','🦑':'Sotong','🐬':'Ikan besar'};let price=z.price[idx]+(bait?10:0)+rod*2;fishBag.push({emoji,name:names[emoji]||'Ikan istimewa',price});caught++;if(bait){bait=0;document.getElementById('shoplog').textContent='Umpan premium telah digunakan.'}say(`🎉 Dapat ${names[emoji]||'ikan istimewa'}! Anggaran harga RM ${price}.`);document.getElementById('meter').style.width='0';ui()}else say('Tunggu ikan makan umpan dulu!');return}
+ busy=true;bite=false;progress=0;document.getElementById('cast').textContent='⏳ Tunggu ikan...';say('Umpan sudah masuk air... sabar, ikan sedang menghampiri!');let total=3500+Math.random()*3500;let start=Date.now();window.fishtimer=setTimeout(()=>{if(!busy)return;bite=true;document.getElementById('cast').textContent='❗ Tarik Joran Sekarang!';say('❗ IKAN MAKAN UMPAN! Cepat tekan butang Tarik Joran!');window.bitetimer=setTimeout(()=>{if(bite){bite=false;busy=false;document.getElementById('cast').textContent='🎣 Baling Joran';say('Alaa, ikan terlepas! Cuba lagi.')}},2300)},total);
+ let anim=setInterval(()=>{if(!busy){clearInterval(anim);return}progress=Math.min(100,(Date.now()-start)/total*100);document.getElementById('meter').style.width=progress+'%';if(bite){document.getElementById('meter').style.width=(Math.random()*100)+'%'}},80)
+};
+document.getElementById('sell').onclick=()=>{if(!fishBag.length){say('Bakul kosong! Tangkap ikan dahulu.');return}let total=fishBag.reduce((a,f)=>a+f.price,0)*(basket?1.2:1);total=Math.round(total);money+=total;let n=fishBag.length;fishBag=[];say(`🪙 Berjaya jual ${n} ekor ikan dan dapat RM ${total}!`);ui()};
+window.sellOne=(i)=>{let f=fishBag.splice(i,1)[0];money+=Math.round(f.price*(basket?1.2:1));say(`${f.name} dijual dengan harga RM ${Math.round(f.price*(basket?1.2:1))}.`);ui()};
+document.getElementById('upgrade').onclick=()=>{let cost=rod*40;if(money<cost){say(`Duit tak cukup! Perlu RM ${cost} untuk naik taraf joran.`);return}money-=cost;rod++;say(`Joran naik ke tahap ${rod}! Peluang ikan besar bertambah.`);ui()};
+document.getElementById('next').onclick=()=>{zone=(zone+1)%(unlocked+1);say(`Sekarang memancing di ${zones[zone].name}.`);ui()};
+document.getElementById('bait').onclick=()=>{if(money<15){document.getElementById('shoplog').textContent='Duit tak cukup untuk umpan premium.';return}money-=15;bait=1;document.getElementById('shoplog').textContent='Umpan premium dibeli! Ia menambah nilai ikan seterusnya.';ui()};
+document.getElementById('basket').onclick=()=>{if(money<60){document.getElementById('shoplog').textContent='Duit tak cukup untuk bakul besar.';return}money-=60;basket=true;document.getElementById('shoplog').textContent='Bakul besar dibeli! Harga jual ikan naik 20%.';ui()};
+document.getElementById('unlock').onclick=()=>{if(money<80){document.getElementById('shoplog').textContent='Duit tak cukup untuk buka lokasi baharu.';return}if(unlocked>=2)return;money-=80;unlocked++;document.getElementById('shoplog').textContent=`Lokasi ${zones[unlocked].name} telah dibuka! Tekan Tukar Lokasi.`;ui()};
+ui();draw();
+</script>
+</body></html>

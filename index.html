@@ -1,204 +1,77 @@
 <!doctype html>
-<html lang="ms">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jom Mancing!</title>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123d50"><title>Jom Mancing — Fishing Life</title>
 <style>
-:root{--ink:#183a43;--cream:#fff7df;--orange:#ffb347;--green:#78b86b;--blue:#8dd9e8}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:#d8f2df}
-button{font:inherit;font-weight:800;border:3px solid var(--ink);border-radius:14px;padding:10px 15px;background:var(--orange);color:var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer;transition:transform .08s}button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}button:disabled{opacity:.5;cursor:not-allowed}
-.game{max-width:1100px;margin:auto;padding:14px}.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.brand{font-size:clamp(24px,4vw,42px);font-weight:1000;letter-spacing:-1.5px;text-shadow:2px 3px 0 #fff}.brand span{color:#e76f37}.stats{display:flex;gap:8px;flex-wrap:wrap}.pill{background:var(--cream);border:3px solid var(--ink);border-radius:13px;padding:8px 12px;font-weight:900;box-shadow:0 3px 0 #183a43}
-.scene{position:relative;margin-top:14px;border:4px solid var(--ink);border-radius:22px;overflow:hidden;background:#8bd7e8;box-shadow:0 7px 0 var(--ink)}
-canvas{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:pointer}.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.hint{background:#fff8dfed;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:800;max-width:65%}.zone{background:#ffce73;border:3px solid var(--ink);border-radius:12px;padding:7px 10px;font-weight:1000}
-.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.actions button{min-height:60px}.actions .primary{background:#a9e58c}.actions .blue{background:#a2e7f4}.actions .pink{background:#ffb7a4}
-.panels{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin-top:14px}.panel{background:var(--cream);border:3px solid var(--ink);border-radius:18px;padding:14px;box-shadow:0 5px 0 var(--ink)}h2{font-size:19px;margin:0 0 10px}.inventory{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.fish{border:2px solid #b6c4b4;border-radius:12px;background:white;text-align:center;padding:8px 4px;font-size:12px;font-weight:800}.fish .emoji{font-size:28px}.fish strong{display:block}.fish button{margin-top:6px;padding:5px 7px;font-size:11px;border-width:2px;box-shadow:0 2px 0 var(--ink);border-radius:8px}.shoprow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:2px dashed #c5c9a9}.shoprow:last-child{border:0}.shoprow small{display:block;color:#547078}.shoprow button{padding:7px 10px;font-size:12px}.log{font-size:13px;line-height:1.5;min-height:24px;font-weight:700;color:#426068;margin-top:8px}.meter{height:14px;border:2px solid var(--ink);border-radius:20px;overflow:hidden;background:#fff;margin-top:8px}.meter div{height:100%;width:0;background:#ffb347;transition:width .12s}
-@media(max-width:650px){.actions{grid-template-columns:repeat(2,1fr)}.panels{grid-template-columns:1fr}.inventory{grid-template-columns:repeat(3,1fr)}.hint{font-size:11px}.top{align-items:flex-start}}
-
-/* V2: cabaran memancing */
-.challenge{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:#fff0bf;border:3px solid var(--ink);border-radius:18px;padding:12px 14px;margin-top:14px;box-shadow:0 5px 0 var(--ink)}
-.challenge h2{margin:0 0 5px}.challenge p{margin:0;font-size:13px;font-weight:750}.challenge .mini{font-size:12px;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:7px 9px;margin-top:8px;display:inline-block}
-.challenge button{min-width:145px;background:#ffb2a1}.challenge button.fight{background:#a9e58c;animation:pulse .8s infinite alternate}
-@keyframes pulse{to{transform:translateY(-2px);filter:brightness(1.06)}}
-.questrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.quest{background:#fff;border:2px solid #c9d6c5;border-radius:12px;padding:9px;font-size:12px;font-weight:800}
-.quest strong{display:block;font-size:13px;margin-bottom:4px}.questbar{height:7px;border-radius:10px;background:#e7eadf;overflow:hidden;margin-top:7px}.questbar i{display:block;height:100%;background:#78b86b;width:0}
-.rarity{display:inline-block;border-radius:7px;padding:2px 5px;font-size:10px;color:#fff;background:#71858a}.rarity.Rare{background:#3d83d5}.rarity.Epic{background:#9256c5}.rarity.Legendary{background:#d18b16}
-.fish{position:relative}.fish:has(.rarity.Legendary){background:#fff0bc;border-color:#e4a62c}.fish:has(.rarity.Epic){background:#f6e9ff;border-color:#b48bd8}
-@media(max-width:650px){.challenge{grid-template-columns:1fr}.challenge button{width:100%}.questrow{grid-template-columns:1fr}}
-
-</style>
-</head>
-<body>
-<div class="game">
- <header class="top"><div class="brand">🎣 JOM <span>MANCING!</span></div><div class="stats"><div class="pill">🪙 RM <span id="money">25</span></div><div class="pill">🐟 Ikan: <span id="count">0</span></div><div class="pill">⭐ Tahap <span id="level">1</span></div></div></header>
- <section class="scene">
-  <canvas id="world" width="1000" height="480" aria-label="Kawasan memancing"></canvas>
-  <div class="hud"><div class="hint" id="hint">Tekan “Baling Joran” untuk mula memancing. Tunggu ikan makan umpan!</div><div class="zone" id="zone">🌴 Jeti Kampung</div></div>
- </section>
- <div class="actions"><button class="primary" id="cast">🎣 Baling Joran</button><button class="blue" id="sell">🧺 Jual Semua Ikan</button><button id="next">🗺️ Tukar Lokasi</button><button class="pink" id="upgrade">🪝 Naik Taraf Joran · RM 40</button></div>
- <div class="meter"><div id="meter"></div></div>
-
- <section class="challenge">
-  <div><h2>⚡ Pertarungan Ikan</h2><p id="fighttext">Baling joran dan bersedia! Bila ikan menggigit, tekan TARIK berulang kali untuk menaikkan kemajuan. Jangan biarkan tali terlalu tegang.</p><div class="mini">🎯 Misi: <span id="questsummary">Tangkap 3 ikan</span> · 🌤️ <span id="weather">Cuaca cerah</span></div></div>
-  <button id="fightbtn">🎣 Mula Memancing</button>
- </section>
- <div class="questrow">
-  <div class="quest"><strong>🐟 Pemburu Ikan</strong><span id="qcatch">0/3 ikan ditangkap</span><div class="questbar"><i id="qcatchbar"></i></div></div>
-  <div class="quest"><strong>🪙 Cari Rezeki</strong><span id="qsell">RM 0/100 hasil jualan</span><div class="questbar"><i id="qsellbar"></i></div></div>
-  <div class="quest"><strong>✨ Koleksi Rare</strong><span id="qrare">0/1 ikan rare</span><div class="questbar"><i id="qrarebar"></i></div></div>
- </div>
-
- <div class="panels">
-  <section class="panel"><h2>🧺 Bakul Tangkapan</h2><div id="inventory" class="inventory"></div><div class="log" id="log">Selamat datang, pemancing! Hasil tangkapan boleh dijual untuk kumpul duit.</div></section>
-  <section class="panel"><h2>🏪 Kedai Pemancing</h2><div class="shoprow"><div>🪱 Umpan premium<small>Lebih peluang dapat ikan mahal</small></div><button id="bait">Beli · RM 15</button></div><div class="shoprow"><div>🧺 Bakul besar<small>Bonus harga jual ikan +20%</small></div><button id="basket">Beli · RM 60</button></div><div class="shoprow"><div>🌅 Lokasi baharu<small>Sungai, muara dan laut</small></div><button id="unlock">Buka · RM 80</button></div><div class="log" id="shoplog">Pilih barang bila duit mencukupi.</div></section>
- </div>
-</div>
+:root{--ink:#102f40;--cream:#fff8e8;--lime:#b9f36b;--aqua:#8de6e6;--muted:#9ab9c4}*{box-sizing:border-box}body{margin:0;background:#0b2638;color:var(--cream);font-family:Inter,ui-rounded,system-ui,-apple-system,Segoe UI,sans-serif}.app{max-width:1280px;margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}.logo{font-weight:1000;font-size:clamp(24px,4vw,38px);letter-spacing:-1.6px}.logo span{color:var(--lime)}.sub{font-size:11px;letter-spacing:2px;color:#9ac7d0;font-weight:900}.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{background:#153e50;border:1px solid #356273;border-radius:12px;padding:9px 13px;min-width:94px}.stat small{display:block;color:#9cc1ca;font-weight:800;font-size:10px;text-transform:uppercase;letter-spacing:1px}.stat b{font-size:18px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}.gamebox{position:relative;border:1px solid #3b6a7a;border-radius:18px;overflow:hidden;background:#76cdd6;box-shadow:0 18px 60px #020e1970}.canvaswrap{position:relative}canvas{display:block;width:100%;height:auto;aspect-ratio:960/600;cursor:crosshair}.topoverlay{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:10px}.location{padding:9px 12px;background:#103649e8;border:1px solid #76c8c6;border-radius:10px;font-weight:900;font-size:13px}.weather{padding:8px 11px;background:#fff8e8e8;color:#173a49;border-radius:10px;font-weight:900;font-size:12px}.bottomoverlay{position:absolute;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;gap:10px;pointer-events:none}.mission{background:#103649e8;border:1px solid #4c7e89;border-radius:12px;padding:10px 13px;max-width:70%;font-size:12px;color:#c7e2e4}.mission b{display:block;color:#fff;font-size:14px;margin-bottom:3px}.fps{font:800 11px ui-monospace,monospace;color:#d6ff9b;background:#103649d9;padding:7px 9px;border-radius:8px}.controls{padding:13px;background:#103449;border-top:1px solid #315c6b;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:9px}.btn{border:0;border-radius:10px;padding:12px 10px;background:#234f60;color:white;font-weight:900;cursor:pointer;transition:transform .12s,filter .12s;box-shadow:inset 0 0 0 1px #4d7884}.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}.btn:active{transform:scale(.98)}.btn.primary{background:var(--lime);color:#163545;box-shadow:none}.btn:disabled{opacity:.45;cursor:not-allowed}.side{display:flex;flex-direction:column;gap:12px}.panel{background:#12384b;border:1px solid #2d5c6d;border-radius:16px;padding:15px}.panel h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between}.panel h2 small{font-size:10px;color:#9bc4cd;letter-spacing:1px}.quest{padding:10px 0;border-top:1px solid #2d5362}.quest:first-of-type{border-top:0}.qhead{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800}.qhead span:last-child{color:var(--lime)}.qsub{font-size:11px;color:#9bbbc5;margin-top:4px}.bar{height:5px;border-radius:9px;background:#254c5d;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--lime);width:0;transition:width .2s}.collection{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.slot{background:#0c2b3d;border:1px solid #2d5362;border-radius:10px;text-align:center;padding:8px 2px;min-height:65px}.slot .emoji{font-size:22px;filter:grayscale(1);opacity:.35}.slot.got .emoji{filter:none;opacity:1}.slot b{display:block;font-size:9px;color:#b5d2d8;margin-top:3px}.shopitem{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid #2d5362}.shopitem:first-of-type{border-top:0}.shopicon{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:#214c5d;font-size:21px}.shopinfo{flex:1}.shopinfo b{font-size:12px;display:block}.shopinfo small{font-size:10px;color:#9bbbc5}.buy{border:0;border-radius:8px;background:#b9f36b;color:#153647;font-size:11px;font-weight:1000;padding:8px;cursor:pointer}.log{color:#b5d5dc;font-size:12px;line-height:1.5;min-height:34px}.tag{font-size:10px;color:#9bc4cd;border:1px solid #315b6b;border-radius:7px;padding:4px 7px}@media(max-width:900px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:last-child{grid-column:1/-1}}@media(max-width:580px){.app{padding:9px}.side{display:flex}.controls{grid-template-columns:1fr 1fr}.controls .primary{grid-column:1/-1}.stat{min-width:76px;padding:7px 9px}.stat b{font-size:15px}.mission{max-width:82%}.weather{font-size:10px}.location{font-size:11px}.collection{grid-template-columns:repeat(4,1fr)}}
+</style></head><body><main class="app">
+<header class="top"><div><div class="logo">JOM <span>MANCING</span><span style="color:#fff">.</span></div><div class="sub">FISHING LIFE · EARLY ACCESS</div></div><div class="stats"><div class="stat"><small>Dompet</small><b>RM <span id="money">45</span></b></div><div class="stat"><small>Rekod ikan</small><b>🐟 <span id="caught">0</span></b></div><div class="stat"><small>Joran</small><b>LV <span id="rod">1</span></b></div></div></header>
+<div class="layout"><section class="gamebox"><div class="canvaswrap"><canvas id="scene" width="960" height="600" aria-label="Pemandangan permainan memancing animasi"></canvas><div class="topoverlay"><div class="location" id="loc">📍 JETI SENJA</div><div class="weather" id="weather">☀️ CERAH · 28°C</div></div><div class="bottomoverlay"><div class="mission"><b id="stateTitle">Petang yang tenang.</b><span id="stateText">Baling umpan ke kawasan ikan berkumpul.</span></div><div class="fps" id="fps">FPS --</div></div></div><div class="controls"><button class="btn primary" id="cast">🎣 BALING UMPAN</button><button class="btn" id="sell">🧺 JUAL HASIL · RM 0</button><button class="btn" id="travel">🧭 LOKASI SETERUSNYA</button></div></section>
+<aside class="side"><section class="panel"><h2>📋 Papan Misi <small id="questcount">0/3</small></h2><div class="quest"><div class="qhead"><span>Tangkapan pertama</span><span id="q1">0/1</span></div><div class="qsub">Tangkap sebarang ikan.</div><div class="bar"><i id="b1"></i></div></div><div class="quest"><div class="qhead"><span>Rezeki pemancing</span><span id="q2">RM 0/80</span></div><div class="qsub">Dapatkan hasil jualan RM80.</div><div class="bar"><i id="b2"></i></div></div><div class="quest"><div class="qhead"><span>Spesies luar biasa</span><span id="q3">0/1</span></div><div class="qsub">Temui ikan rare atau lebih tinggi.</div><div class="bar"><i id="b3"></i></div></div><div class="log" id="log">Air tenang, ikan sedang mencari makan.</div></section>
+<section class="panel"><h2>📖 Buku Ikan <small id="dex">0/8 SPESIES</small></h2><div class="collection" id="collection"></div></section>
+<section class="panel"><h2>🛠️ Kedai Pemancing <small>UPGRADE</small></h2><div class="shopitem"><div class="shopicon">🪝</div><div class="shopinfo"><b>Joran gentian</b><small>Tarikan lebih kuat</small></div><button class="buy" id="uprod">RM 60</button></div><div class="shopitem"><div class="shopicon">🪱</div><div class="shopinfo"><b>Umpan berkilau</b><small>Naikkan peluang ikan rare</small></div><button class="buy" id="upbait">RM 25</button></div><div class="shopitem"><div class="shopicon">🛶</div><div class="shopinfo"><b>Bot kecil</b><small>Buka lokasi memancing baharu</small></div><button class="buy" id="upboat">RM 120</button></div></section></aside></div></main>
 <script>
-const c=document.getElementById('world'),ctx=c.getContext('2d');
-let money=25,rod=1,bait=0,basket=false,unlocked=0,zone=0,fishBag=[],caught=0,busy=false,bite=false,progress=0,tick=0;
-const zones=[{name:'🌴 Jeti Kampung',sky:'#8bd7e8',water:'#42b7d2',fish:['🐟','🐠','🦀'],price:[8,12,10]},{name:'🌿 Sungai Hijau',sky:'#b6e6d0',water:'#299c9b',fish:['🐟','🐡','🦐'],price:[12,18,15]},{name:'🌊 Laut Biru',sky:'#75c9ee',water:'#2387c7',fish:['🐠','🦑','🐬'],price:[20,28,45]}];
+(()=>{
+const canvas=document.getElementById('scene'),c=canvas.getContext('2d'),W=960,H=600;
+let money=45,rod=1,bait=0,boat=false,loc=0,caught=0,sales=0,rare=0,bag=[],seen=new Set(),phase='idle',time=0,fps=0,frames=0,lastFps=performance.now(),last=performance.now(),bob={x:580,y:350},line=0,fish=null,progress=0,tension=15,weather=0,logmsg='Air tenang, ikan sedang mencari makan.',soundOn=false;
+const spots=[{name:'JETI SENJA',sky:'#f4b777',far:'#667b8b',hill:'#385f70',water:'#236d83',glow:'#ffdc9b',weather:'☀️ CERAH · 28°C'},{name:'SUNGAI RIMBA',sky:'#8ed6bd',far:'#3d857f',hill:'#245e62',water:'#1c7980',glow:'#d4f5c1',weather:'🌦️ HUJAN RENYAI'},{name:'LAUT TERBUKA',sky:'#83c9eb',far:'#518aa8',hill:'#356781',water:'#126080',glow:'#fff0b4',weather:'🌬️ ANGIN LAUT'}];
+const species=[
+ {n:'Kembung',e:'🐟',v:12,r:0,p:1},{n:'Ikan karang',e:'🐠',v:20,r:0,p:1.1},{n:'Ketam batu',e:'🦀',v:22,r:0,p:1.15},{n:'Buntal',e:'🐡',v:38,r:1,p:1.25},{n:'Udang harimau',e:'🦐',v:32,r:1,p:1.2},{n:'Sotong kilat',e:'🦑',v:55,r:2,p:1.45},{n:'Penyu kristal',e:'🐢',v:85,r:2,p:1.7},{n:'Naga laut',e:'🐉',v:180,r:3,p:2.1}];
+const rarity=['BIASA','RARE','EPIC','LEGENDARY'];
+const $=id=>document.getElementById(id);
+function rr(x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
+function poly(points,color){c.fillStyle=color;c.beginPath();c.moveTo(...points[0]);for(let i=1;i<points.length;i++)c.lineTo(...points[i]);c.closePath();c.fill()}
+function ellipse(x,y,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill()}
 function draw(){
- const z=zones[zone];ctx.clearRect(0,0,1000,480);
- ctx.fillStyle=z.sky;ctx.fillRect(0,0,1000,260);
- ctx.fillStyle='#72bd83';ctx.beginPath();ctx.moveTo(0,220);ctx.quadraticCurveTo(140,90,280,220);ctx.quadraticCurveTo(410,120,540,220);ctx.lineTo(640,260);ctx.lineTo(0,260);ctx.fill();
- ctx.fillStyle='#4b9e71';ctx.beginPath();ctx.moveTo(0,250);ctx.quadraticCurveTo(200,180,400,250);ctx.quadraticCurveTo(610,165,780,250);ctx.lineTo(1000,270);ctx.lineTo(0,270);ctx.fill();
- ctx.fillStyle='#ffe58a';ctx.beginPath();ctx.arc(850,70,36,0,Math.PI*2);ctx.fill();
- for(let i=0;i<3;i++){ctx.fillStyle='#ffffffb8';let x=110+i*270+Math.sin(tick/35+i)*12,y=75+i%2*35;ctx.beginPath();ctx.arc(x,y,19,0,7);ctx.arc(x+23,y-8,25,0,7);ctx.arc(x+48,y,18,0,7);ctx.fill()}
- ctx.fillStyle=z.water;ctx.fillRect(0,255,1000,225);
- for(let i=0;i<18;i++){let x=(i*83+tick*1.5)%1050;ctx.strokeStyle='#d2f8f3a8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,290+(i%5)*32);ctx.lineTo(x+35,290+(i%5)*32);ctx.stroke()}
- ctx.fillStyle='#43865c';ctx.beginPath();ctx.moveTo(0,270);ctx.lineTo(0,220);ctx.lineTo(80,240);ctx.lineTo(145,265);ctx.fill();
- ctx.fillStyle='#c58b50';ctx.fillRect(60,210,360,25);ctx.fillStyle='#f0bd75';for(let x=70;x<410;x+=38){ctx.fillRect(x,211,7,24)}
- ctx.fillStyle='#795638';ctx.fillRect(90,235,15,95);ctx.fillRect(370,235,15,95);
- ctx.fillStyle='#fff0c4';ctx.fillRect(90,145,115,65);ctx.fillStyle='#cf6c48';ctx.beginPath();ctx.moveTo(75,150);ctx.lineTo(147,100);ctx.lineTo(220,150);ctx.fill();ctx.fillStyle='#78b86b';ctx.fillRect(110,165,28,45);ctx.fillRect(158,164,30,22);
- ctx.fillStyle='#274d53';ctx.fillRect(260,153,18,55);ctx.fillStyle='#f4c59a';ctx.fillRect(254,125,30,30);ctx.fillStyle='#304d72';ctx.fillRect(251,180,14,35);ctx.fillRect(270,180,14,35);ctx.fillStyle='#f1b94e';ctx.fillRect(248,116,42,12);ctx.fillRect(255,105,28,13);
- ctx.strokeStyle='#63452f';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(276,158);ctx.lineTo(335,120);ctx.lineTo(440,205);ctx.stroke();
- if(busy){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(440,205);ctx.lineTo(440,260);ctx.stroke();ctx.fillStyle='#ffcf58';ctx.beginPath();ctx.arc(440,260,7,0,7);ctx.fill()}
- for(let i=0;i<7;i++){let x=(i*157+tick*(i%2?1:-.6)+1100)%1000,y=320+(i*29)%130;ctx.fillStyle=i%2?'#b4eee5':'#ffe1a3';ctx.beginPath();ctx.ellipse(x,y,15,7,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(x-13,y);ctx.lineTo(x-23,y-8);ctx.lineTo(x-23,y+8);ctx.fill();ctx.fillStyle='#183a43';ctx.fillRect(x+7,y-2,3,3)}
- ctx.fillStyle='#fff7df';ctx.strokeStyle='#183a43';ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(675,150,245,65,14);ctx.fill();ctx.stroke();ctx.fillStyle='#183a43';ctx.font='bold 23px system-ui';ctx.fillText(['JETI KAMPUNG','SUNGAI HIJAU','LAUT BIRU'][zone],700,190);
- if(bite){ctx.fillStyle='#ffb347';ctx.beginPath();ctx.arc(440,255+Math.sin(tick)*5,13,0,7);ctx.fill();ctx.fillStyle='#183a43';ctx.font='bold 17px system-ui';ctx.fillText('!',454,245)}
- tick++;requestAnimationFrame(draw)
+ const s=spots[loc];c.clearRect(0,0,W,H);
+ // sky gradient and glowing sun
+ let g=c.createLinearGradient(0,0,0,390);g.addColorStop(0,s.sky);g.addColorStop(1,'#e9d9b3');c.fillStyle=g;c.fillRect(0,0,W,H);
+ let sunx=loc===2?760:760,suny=115+Math.sin(time*.18)*3;
+ let glow=c.createRadialGradient(sunx,suny,10,sunx,suny,110);glow.addColorStop(0,s.glow+'dd');glow.addColorStop(1,s.glow+'00');c.fillStyle=glow;c.fillRect(sunx-115,suny-115,230,230);ellipse(sunx,suny,34,34,s.glow);
+ // clouds drift
+ for(let i=0;i<4;i++){let x=((i*280+time*7)%(W+180))-80,y=70+(i%3)*39;ellipse(x,y,34,12,'#fff4df77');ellipse(x+23,y-8,27,17,'#fff4df88');ellipse(x+48,y,30,11,'#fff4df77')}
+ // distant landscape
+ poly([[0,300],[0,245],[80,200],[145,235],[220,180],[305,250],[390,208],[480,264],[570,220],[660,270],[740,213],[840,255],[930,205],[960,230],[960,380],[0,380]],s.far);
+ poly([[0,335],[0,285],[90,260],[155,294],[250,248],[340,305],[430,270],[530,325],[650,275],[750,312],[845,270],[960,315],[960,400],[0,400]],s.hill);
+ // distant trees
+ for(let i=0;i<15;i++){let x=i*76+((i%2)*17),y=282+(i%4)*12;poly([[x,y],[x-19,y+32],[x+18,y+32]],i%2?'#214e58':'#2b5b60');c.fillStyle='#614c40';c.fillRect(x-2,y+27,5,18)}
+ // water
+ let wg=c.createLinearGradient(0,320,0,600);wg.addColorStop(0,s.water);wg.addColorStop(1,'#092f4d');c.fillStyle=wg;c.fillRect(0,325,W,275);
+ // moving ripples with glints
+ for(let i=0;i<65;i++){let x=(i*131+time*(12+(i%4)*4))%(W+70)-35,y=345+(i*47)%245;let len=12+(i%6)*5;c.strokeStyle=i%5===0?'#d7f3d9aa':'#a3e6e477';c.lineWidth=i%5===0?2:1;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+len/2,y-2,x+len,y);c.stroke()}
+ // reflected sun trail
+ for(let i=0;i<10;i++){let x=720+Math.sin(i*3+time*.5)*25,y=335+i*21;c.fillStyle='#ffe4a0';c.globalAlpha=.18+(Math.sin(time*2+i)*.12);rr(x,y,18+(i%3)*10,2,2);c.fill();c.globalAlpha=1}
+ // dock foreground
+ poly([[0,390],[520,390],[650,470],[0,480]],'#7a573e');poly([[0,388],[520,388],[648,454],[0,465]],'#c08b58');
+ for(let i=0;i<12;i++){let x=i*54;c.strokeStyle='#6d4c38';c.lineWidth=2;c.beginPath();c.moveTo(x,392);c.lineTo(x,463);c.stroke();c.strokeStyle='#dca971';c.beginPath();c.moveTo(0,400+i*5);c.lineTo(530+i*8,400+i*5);c.stroke()}
+ // posts
+ for(let x of [55,470]){c.fillStyle='#4d382e';c.fillRect(x,410,15,120);c.fillStyle='#9e744e';c.fillRect(x-4,407,23,9)}
+ // fishing character, shadow, body, hat, rod
+ ellipse(260,426,43,10,'#0b2b3d55');c.fillStyle='#e7b36f';c.fillRect(244,365,29,57);c.fillStyle='#f4d2a0';ellipse(258,350,20,21,'#dca879');c.fillStyle='#193e51';c.fillRect(242,341,33,11);c.fillRect(247,331,24,13);c.fillStyle='#d66d4f';c.fillRect(241,375,36,32);c.fillStyle='#f4c987';c.fillRect(244,405,12,26);c.fillRect(263,405,12,26);c.fillStyle='#173b4c';c.fillRect(239,426,18,6);c.fillRect(260,426,19,6);
+ c.strokeStyle='#6a472f';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(270,378);c.quadraticCurveTo(335,320,420,330);c.stroke();c.strokeStyle='#f0d9a0';c.lineWidth=1.5;c.beginPath();c.moveTo(420,330);c.quadraticCurveTo(505,360,bob.x,bob.y);c.stroke();
+ // bobber / fish bite
+ if(phase!=='idle'){let bx=phase==='cast'?420+(bob.x-420)*Math.min(1,line):bob.x,by=phase==='cast'?330+(bob.y-330)*Math.min(1,line):bob.y;ellipse(bx,by+6,11,3,'#0a273c55');c.fillStyle='#f7eee0';c.beginPath();c.ellipse(bx,by,5,11,.15,0,Math.PI*2);c.fill();c.fillStyle=phase==='fight'?'#ff704e':'#ffcf6b';c.beginPath();c.ellipse(bx,by-4,5,7,.15,0,Math.PI*2);c.fill();if(phase==='fight'){for(let i=0;i<3;i++){c.strokeStyle='#fff0bc';c.lineWidth=2;c.beginPath();c.arc(bx,by,15+i*8,time*3+i,time*3+i+1.2);c.stroke()}}}
+ // fish shadows under water
+ for(let i=0;i<7;i++){let x=((i*167+time*(i%2?16:-10)+1400)%(W+100))-40,y=390+(i*31)%160;let e=species[i%5].e;c.globalAlpha=.16;c.fillStyle='#e1f7e3';c.beginPath();c.ellipse(x,y,15,6,Math.sin(time+i)*.1,0,Math.PI*2);c.fill();poly([[x-13,y],[x-24,y-7],[x-24,y+7]],'#e1f7e3');c.globalAlpha=1}
+ // foreground reeds
+ for(let i=0;i<12;i++){let x=i*86+((i%3)*12);c.strokeStyle='#1e655d';c.lineWidth=4;c.beginPath();c.moveTo(x,600);c.quadraticCurveTo(x-8,560+Math.sin(time+i)*5,x+8,520-(i%4)*10);c.stroke();ellipse(x+8,520-(i%4)*10,4,12,'#55a77d')}
+ // vignette
+ let vg=c.createRadialGradient(480,300,180,480,300,650);vg.addColorStop(0,'#001b2a00');vg.addColorStop(1,'#001b2a55');c.fillStyle=vg;c.fillRect(0,0,W,H);
 }
-function say(s){document.getElementById('log').textContent=s;document.getElementById('hint').textContent=s}
-function ui(){document.getElementById('money').textContent=money;document.getElementById('count').textContent=fishBag.length;document.getElementById('level').textContent=rod;document.getElementById('zone').textContent=zones[zone].name;document.getElementById('upgrade').textContent=`🪝 Naik Taraf Joran · RM ${rod*40}`;document.getElementById('inventory').innerHTML=fishBag.length?fishBag.map((f,i)=>`<div class="fish"><div class="emoji">${f.emoji}</div><strong>${f.name}</strong><div>RM ${f.price}</div><button onclick="sellOne(${i})">Jual</button></div>`).join(''):'<div style="grid-column:1/-1;padding:14px;color:#668087">Bakul masih kosong. Jom dapatkan ikan!</div>';document.getElementById('bait').disabled=!!bait;document.getElementById('basket').disabled=basket;document.getElementById('unlock').disabled=unlocked>=2}
-document.getElementById('cast').onclick=()=>{
- if(busy){if(bite){clearTimeout(window.fishtimer);clearTimeout(window.bitetimer);bite=false;busy=false;document.getElementById('cast').textContent='🎣 Baling Joran';let z=zones[zone],idx=Math.random()<.12+rod*.04?z.fish.length-1:Math.floor(Math.random()*z.fish.length),emoji=z.fish[idx],names={'🐟':'Ikan kembung','🐠':'Ikan karang','🦀':'Ketam','🐡':'Ikan buntal','🦐':'Udang','🦑':'Sotong','🐬':'Ikan besar'};let price=z.price[idx]+(bait?10:0)+rod*2;fishBag.push({emoji,name:names[emoji]||'Ikan istimewa',price});caught++;if(bait){bait=0;document.getElementById('shoplog').textContent='Umpan premium telah digunakan.'}say(`🎉 Dapat ${names[emoji]||'ikan istimewa'}! Anggaran harga RM ${price}.`);document.getElementById('meter').style.width='0';ui()}else say('Tunggu ikan makan umpan dulu!');return}
- busy=true;bite=false;progress=0;document.getElementById('cast').textContent='⏳ Tunggu ikan...';say('Umpan sudah masuk air... sabar, ikan sedang menghampiri!');let total=3500+Math.random()*3500;let start=Date.now();window.fishtimer=setTimeout(()=>{if(!busy)return;bite=true;document.getElementById('cast').textContent='❗ Tarik Joran Sekarang!';say('❗ IKAN MAKAN UMPAN! Cepat tekan butang Tarik Joran!');window.bitetimer=setTimeout(()=>{if(bite){bite=false;busy=false;document.getElementById('cast').textContent='🎣 Baling Joran';say('Alaa, ikan terlepas! Cuba lagi.')}},2300)},total);
- let anim=setInterval(()=>{if(!busy){clearInterval(anim);return}progress=Math.min(100,(Date.now()-start)/total*100);document.getElementById('meter').style.width=progress+'%';if(bite){document.getElementById('meter').style.width=(Math.random()*100)+'%'}},80)
-};
-document.getElementById('sell').onclick=()=>{if(!fishBag.length){say('Bakul kosong! Tangkap ikan dahulu.');return}let total=fishBag.reduce((a,f)=>a+f.price,0)*(basket?1.2:1);total=Math.round(total);money+=total;let n=fishBag.length;fishBag=[];say(`🪙 Berjaya jual ${n} ekor ikan dan dapat RM ${total}!`);ui()};
-window.sellOne=(i)=>{let f=fishBag.splice(i,1)[0];money+=Math.round(f.price*(basket?1.2:1));say(`${f.name} dijual dengan harga RM ${Math.round(f.price*(basket?1.2:1))}.`);ui()};
-document.getElementById('upgrade').onclick=()=>{let cost=rod*40;if(money<cost){say(`Duit tak cukup! Perlu RM ${cost} untuk naik taraf joran.`);return}money-=cost;rod++;say(`Joran naik ke tahap ${rod}! Peluang ikan besar bertambah.`);ui()};
-document.getElementById('next').onclick=()=>{zone=(zone+1)%(unlocked+1);say(`Sekarang memancing di ${zones[zone].name}.`);ui()};
-document.getElementById('bait').onclick=()=>{if(money<15){document.getElementById('shoplog').textContent='Duit tak cukup untuk umpan premium.';return}money-=15;bait=1;document.getElementById('shoplog').textContent='Umpan premium dibeli! Ia menambah nilai ikan seterusnya.';ui()};
-document.getElementById('basket').onclick=()=>{if(money<60){document.getElementById('shoplog').textContent='Duit tak cukup untuk bakul besar.';return}money-=60;basket=true;document.getElementById('shoplog').textContent='Bakul besar dibeli! Harga jual ikan naik 20%.';ui()};
-document.getElementById('unlock').onclick=()=>{if(money<80){document.getElementById('shoplog').textContent='Duit tak cukup untuk buka lokasi baharu.';return}if(unlocked>=2)return;money-=80;unlocked++;document.getElementById('shoplog').textContent=`Lokasi ${zones[unlocked].name} telah dibuka! Tekan Tukar Lokasi.`;ui()};
-ui();draw();
-</script>
-
-<script>
-(function(){
- const btn=document.getElementById('fightbtn'), txt=document.getElementById('fighttext');
- let state='idle', tension=18, reel=0, fishTimer=null, fightLoop=null, currentFish=null;
- let catches=0, sales=0, rareCatches=0, rewarded={catch:false,sell:false,rare:false};
- let weather='Cuaca cerah';
- const species=[
-  {emoji:'🐟',name:'Ikan Kembung',base:9,rarity:'Biasa',power:1},
-  {emoji:'🐠',name:'Ikan Karang',base:16,rarity:'Biasa',power:1.1},
-  {emoji:'🦀',name:'Ketam Batu',base:19,rarity:'Biasa',power:1.15},
-  {emoji:'🐡',name:'Ikan Buntal',base:28,rarity:'Rare',power:1.3},
-  {emoji:'🦐',name:'Udang Harimau',base:24,rarity:'Rare',power:1.2},
-  {emoji:'🦑',name:'Sotong Kilat',base:37,rarity:'Epic',power:1.5},
-  {emoji:'🐢',name:'Penyu Kristal',base:65,rarity:'Epic',power:1.65},
-  {emoji:'🐉',name:'Naga Laut',base:140,rarity:'Legendary',power:2}
- ];
- function quests(){
-  document.getElementById('qcatch').textContent=Math.min(catches,3)+'/3 ikan ditangkap';
-  document.getElementById('qsell').textContent='RM '+Math.min(sales,100)+'/100 hasil jualan';
-  document.getElementById('qrare').textContent=Math.min(rareCatches,1)+'/1 ikan rare';
-  document.getElementById('qcatchbar').style.width=Math.min(catches/3*100,100)+'%';
-  document.getElementById('qsellbar').style.width=Math.min(sales,100)+'%';
-  document.getElementById('qrarebar').style.width=(rareCatches?100:0)+'%';
-  const completed=Number(catches>=3)+Number(sales>=100)+Number(rareCatches>=1);
-  document.getElementById('questsummary').textContent=completed===3?'Semua misi selesai!':completed+'/3 misi selesai';
- }
- function reward(key,amount,msg){
-  if(rewarded[key])return;
-  rewarded[key]=true;money+=amount;
-  document.getElementById('shoplog').textContent='🎁 Misi selesai: '+msg+' Bonus RM '+amount+'!';
- }
- function stop(){clearTimeout(fishTimer);clearInterval(fightLoop);fightTimer=null;fightLoop=null;state='idle';btn.classList.remove('fight');btn.textContent='🎣 Mula Memancing';document.getElementById('meter').style.width='0%';}
- function pickFish(){
-  const r=Math.random();
-  let list;
-  if(zone===0) list=species.slice(0,6);
-  else if(zone===1) list=species.slice(0,7);
-  else list=species;
-  if(r<.015+rod*.004)return list[list.length-1];
-  if(r<.12)return list[Math.min(list.length-1,5+Math.floor(Math.random()*2))];
-  if(r<.34)return list[3+Math.floor(Math.random()*2)];
-  return list[Math.floor(Math.random()*3)];
- }
- function fail(message){stop();txt.textContent=message;say(message);btn.disabled=false;}
- function caughtFish(){
-  const f=currentFish;let value=Math.round((f.base+zone*7+rod*3+(bait?12:0))*(weather==='Hujan renyai'?1.15:1));
-  fishBag.push({emoji:f.emoji,name:f.name,price:value,rarity:f.rarity});
-  catches++;if(f.rarity!=='Biasa')rareCatches++;
-  if(bait){bait=0;document.getElementById('shoplog').textContent='Umpan premium digunakan.'}
-  stop();ui();quests();
-  txt.textContent='🎉 '+f.name+' berjaya dinaikkan! '+f.rarity+' · Nilai RM '+value+'.';
-  say('🎉 '+f.name+' ['+f.rarity+']! Nilai RM '+value+'.');
-  if(catches>=3)reward('catch',30,'Pemburu Ikan');
-  if(rareCatches>=1)reward('rare',50,'Koleksi Rare');
-  ui();quests();
- }
- btn.onclick=function(){
-  if(state==='idle'){
-   state='waiting';btn.disabled=true;btn.textContent='⏳ Tunggu ikan...';txt.textContent='Umpan sudah di dalam air. Perhatikan tanda gigitan!';
-   say('Umpan di dalam air... tunggu gigitan ikan.');
-   fishTimer=setTimeout(()=>{
-    if(state!=='waiting')return;
-    currentFish=pickFish();state='fight';tension=24;reel=0;btn.disabled=false;btn.classList.add('fight');btn.textContent='💪 TARIK IKAN!';txt.textContent='IKAN MENGGIGIT! Tekan TARIK berulang kali. Pantau ketegangan tali!';
-    say('IKAN MENGGIGIT! Tekan TARIK untuk melawan ikan!');
-    fightLoop=setInterval(()=>{
-     if(state!=='fight')return;
-     tension=Math.max(5,tension-(currentFish.power>1.4?1.7:2.6));
-     reel=Math.max(0,reel-.18);
-     document.getElementById('meter').style.width=Math.min(reel,100)+'%';
-     document.getElementById('meter').style.background=tension>72?'#e76f37':'#78b86b';
-     if(tension>=100){fail('💥 Tali putus! Ikan terlepas. Cuba joran lebih baik atau tarik dengan rentak.');}
-    },120);
-   },2500+Math.random()*2400);
-  }else if(state==='fight'){
-   tension+=8+currentFish.power*4;reel+=7+rod*1.4;
-   document.getElementById('meter').style.width=Math.min(reel,100)+'%';
-   txt.textContent='Kemajuan '+Math.min(100,Math.round(reel))+'% · Ketegangan tali '+Math.round(tension)+'%';
-   if(reel>=100)caughtFish();
-   else if(tension>=100)fail('💥 Tali putus! Ikan terlepas. Cuba joran lebih baik atau tarik dengan rentak.');
-  }
- };
- // Show rarity tags in the basket.
- const oldUi=ui;
- ui=function(){
-  oldUi();
-  document.querySelectorAll('#inventory .fish').forEach((el,i)=>{
-   const f=fishBag[i];if(f&&f.rarity)el.insertAdjacentHTML('beforeend','<div class="rarity '+f.rarity+'">'+f.rarity+'</div>');
-  });
-  quests();
- };
- // Track sale earnings and keep the new collection info visible.
- const sellBtn=document.getElementById('sell');
- sellBtn.addEventListener('click',()=>{setTimeout(()=>{const log=document.getElementById('log').textContent;const m=log.match(/dapat RM (\d+)/);if(m){sales+=Number(m[1]);quests();if(sales>=100)reward('sell',40,'Cari Rezeki');}},0)});
- const oldSellOne=window.sellOne;
- window.sellOne=function(i){const before=fishBag[i];if(before)sales+=Math.round(before.price*(basket?1.2:1));oldSellOne(i);quests();if(sales>=100)reward('sell',40,'Cari Rezeki');};
- // Weather changes periodically and affects fish value.
- function changeWeather(){weather=['Cuaca cerah','Hujan renyai','Angin kuat'][Math.floor(Math.random()*3)];document.getElementById('weather').textContent=weather;if(weather==='Angin kuat')txt.textContent='🌬️ Angin kuat! Ikan lebih susah dikawal.';setTimeout(changeWeather,45000+Math.random()*25000)}
- setTimeout(changeWeather,15000);
- // Keep old buttons functional, but explain the new fishing challenge.
- document.getElementById('cast').onclick=()=>btn.click();
- document.getElementById('next').addEventListener('click',()=>{setTimeout(()=>{txt.textContent='Lokasi bertukar! Ikan dan harga tangkapan berbeza di setiap kawasan.'},0)});
- document.getElementById('upgrade').addEventListener('click',()=>{setTimeout(()=>{txt.textContent='Joran tahap '+rod+'. Joran lebih tinggi menambah kelajuan menarik ikan.'},0)});
- quests();
+function loop(now){let dt=Math.min((now-last)/1000,.04);last=now;time+=dt;frames++;if(now-lastFps>600){fps=Math.round(frames*1000/(now-lastFps));$('fps').textContent='FPS '+fps;frames=0;lastFps=now}draw();requestAnimationFrame(loop)}
+function say(title,text){$('stateTitle').textContent=title;$('stateText').textContent=text;$('log').textContent=text}
+function ui(){ $('money').textContent=money;$('caught').textContent=caught;$('rod').textContent=rod;$('loc').textContent='📍 '+spots[loc].name;$('weather').textContent=spots[loc].weather;$('sell').textContent='🧺 JUAL HASIL · RM '+bag.reduce((a,f)=>a+f.v,0);$('uprod').textContent='RM '+rod*60;$('upbait').textContent=bait?'DIBELI':'RM 25';$('upboat').textContent=boat?'DIBELI':'RM 120';$('uprod').disabled=money<rod*60;$('upbait').disabled=!!bait||money<25;$('upboat').disabled=boat||money<120;renderDex();quests()}
+function renderDex(){$('collection').innerHTML=species.map((f,i)=>'<div class="slot '+(seen.has(i)?'got':'')+'"><div class="emoji">'+(seen.has(i)?f.e:'?')+'</div><b>'+(seen.has(i)?f.n:'???')+'</b></div>').join('');$('dex').textContent=seen.size+'/8 SPESIES'}
+function quests(){let a=caught>=1,b=sales>=80,d=rare>=1;$('q1').textContent=(a?1:0)+'/1';$('q2').textContent='RM '+Math.min(80,sales)+'/80';$('q3').textContent=(d?1:0)+'/1';$('b1').style.width=(a?100:0)+'%';$('b2').style.width=Math.min(100,sales/80*100)+'%';$('b3').style.width=(d?100:0)+'%';$('questcount').textContent=[a,b,d].filter(Boolean).length+'/3';}
+function chooseFish(){let max=loc===0?5:loc===1?6:8;let r=Math.random();let pool=species.slice(0,max);if(bait&&r<.48)return pool[Math.min(pool.length-1,3+Math.floor(Math.random()*Math.max(1,pool.length-3)))];if(r<.035)return pool[pool.length-1];if(r<.16)return pool[Math.min(pool.length-1,3+Math.floor(Math.random()*Math.max(1,pool.length-3)))];return pool[Math.floor(Math.random()*Math.min(3,pool.length))]}
+function cast(){if(phase!=='idle')return;phase='cast';line=0;bob={x:600,y:355};$('cast').disabled=true;$('cast').textContent='⏳ UMPAN DI AIR';say('Melempar umpan...','Tunggu getaran pada pelampung. Bersedia tarik bila ikan menyambar.');let start=performance.now();let anim=setInterval(()=>{line=Math.min(1,(performance.now()-start)/500);if(line>=1){clearInterval(anim);phase='waiting';setTimeout(()=>{if(phase!=='waiting')return;fish=chooseFish();phase='fight';tension=20;progress=0;$('cast').disabled=false;$('cast').textContent='💪 TARIK IKAN!';say('IKAN MENYAMBAR!','Tekan TARIK berulang kali. Jaga tali — jangan biarkan ketegangan sampai 100%.');let end=performance.now()+6000;window.fightTimer=setInterval(()=>{if(phase!=='fight'){clearInterval(window.fightTimer);return}tension=Math.max(8,tension-fish.p*1.7);if(performance.now()>end){clearInterval(window.fightTimer);miss('Ikan berjaya melarikan diri! Cuba lagi.')}},120)},1600+Math.random()*2400)}},16)}
+function miss(msg){phase='idle';$('cast').disabled=false;$('cast').textContent='🎣 BALING UMPAN';say('Hampir dapat!',''+msg)}
+function reel(){if(phase==='idle'){cast();return}if(phase==='fight'){tension+=5+fish.p*3;progress+=8+rod*2;if(tension>95){clearInterval(window.fightTimer);miss('Tali terlalu tegang dan putus. Cuba tarik dengan rentak!');return}if(progress>=100){clearInterval(window.fightTimer);let idx=species.indexOf(fish),v=Math.round((fish.v+loc*6+rod*4)*(bait?1.25:1));bag.push({n:fish.n,e:fish.e,v,r:fish.r});seen.add(idx);caught++;if(fish.r>0)rare++;if(bait) bait=0;phase='idle';$('cast').disabled=false;$('cast').textContent='🎣 BALING UMPAN';say('TANGKAPAN BERJAYA! '+fish.e,'Dapat '+fish.n+' · '+rarity[fish.r]+' · nilai RM '+v+'.');ui();return}$('stateText').textContent='Kemajuan '+Math.min(100,Math.round(progress))+'% · Ketegangan '+Math.round(tension)+'%';$('stateTitle').textContent='Tarik, tarik, tarik!';}}
+$('cast').onclick=reel;$('sell').onclick=()=>{if(!bag.length){say('Bakul masih kosong','Tangkap ikan dahulu sebelum menjual hasil.');return}let total=bag.reduce((a,f)=>a+f.v,0);money+=total;sales+=total;let n=bag.length;bag=[];say('Hasil jualan berjaya!','Jual '+n+' ekor ikan dan dapat RM '+total+'.');ui()};
+$('travel').onclick=()=>{if(loc===0&&!boat){say('Perlu bot kecil','Beli bot di kedai untuk pergi ke sungai dan laut.');return}loc=(loc+1)%spots.length;say('Lokasi baharu','Sekarang di '+spots[loc].name+'. Spesies dan nilai ikan berbeza mengikut lokasi.');ui()};
+$('uprod').onclick=()=>{let cost=rod*60;if(money<cost)return;money-=cost;rod++;say('Joran dinaik taraf!','Joran tahap '+rod+' meningkatkan kekuatan tarikan.');ui()};
+$('upbait').onclick=()=>{if(money<25||bait)return;money-=25;bait=1;say('Umpan berkilau dibeli','Umpan ini meningkatkan peluang ikan bernilai tinggi untuk tangkapan seterusnya.');ui()};
+$('upboat').onclick=()=>{if(money<120||boat)return;money-=120;boat=true;say('BOT KECIL DIBELI!','Kawasan sungai dan laut kini boleh diterokai.');ui()};
+$('scene').addEventListener('click',()=>{if(phase==='fight')reel()});
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();reel()}});
+ui();requestAnimationFrame(loop);
 })();
-</script>
-
-</body></html>
+</script></body></html>
